@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SociaNova - Sign Up</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-container">
+    <h2>Create a SociaNova Account</h2>
+    <form id="signupForm">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+    <div id="signupMsg"></div>
+  </main>
+
+  <script type="module">
+    import { signupUser } from "./app.js";
+
+    const form = document.getElementById("signupForm");
+    const msg = document.getElementById("signupMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const user = await signupUser(username, email, password);
+        if (user.token) {
+          localStorage.setItem("token", user.token);
+          window.location.href = "index.html";
+        }
+      } catch (err) {
+        msg.textContent = err.message || "Signup failed";
+      }
+    });
+  </script>
+</body>
+</html>

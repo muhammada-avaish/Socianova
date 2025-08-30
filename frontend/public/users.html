@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SociaNova - Users</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>SociaNova</h1>
+    <nav>
+      <a href="index.html">Feed</a>
+      <a href="profile.html">Profile</a>
+      <a href="dm.html">DMs</a>
+      <button id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="usersList">
+      <!-- Users will be dynamically loaded here -->
+    </section>
+  </main>
+
+  <script type="module">
+    import { getAllUsers, followUser, unfollowUser, logout } from "./app.js";
+
+    const usersList = document.getElementById("usersList");
+    const logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.addEventListener("click", () => logout());
+
+    const loadUsers = async () => {
+      try {
+        const users = await getAllUsers();
+        usersList.innerHTML = "";
+
+        users.forEach(user => {
+          const userDiv = document.createElement("div");
+          userDiv.className = "userCard";
+          userDiv.innerHTML = `
+            <p>${user.username}</p>
+            <button class="followBtn">${user.followers.includes(localStorage.getItem("userId")) ? "Unfollow" : "Follow"}</button>
+          `;
+
+          const btn = userDiv.querySelector(".followBtn");
+          btn.addEventListener("click", async () => {
+            try {
+              if (btn.textContent === "Follow") {
+                await followUser(user._id);
+                btn.textContent = "Unfollow";
+              } else {
+                await unfollowUser(user._id);
+                btn.textContent = "Follow";
+              }
+            } catch (err) {
+              alert(err.message || "Action failed");
+            }
+          });
+
+          usersList.appendChild(userDiv);
+        });
+      } catch (err) {
+        usersList.textContent = err.message || "Failed to load users";
+      }
+    };
+
+    loadUsers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SociaNova - Direct Messages</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>SociaNova</h1>
+    <nav>
+      <a href="index.html">Feed</a>
+      <a href="profile.html">Profile</a>
+      <a href="users.html">Users</a>
+      <button id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dmSection">
+      <select id="userSelect">
+        <option value="">Select a user to chat</option>
+      </select>
+      <div id="conversation"></div>
+      <textarea id="messageInput" placeholder="Type your message"></textarea>
+      <button id="sendBtn">Send</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getAllUsers, getMessages, sendMessage, logout } from "./app.js";
+
+    const userSelect = document.getElementById("userSelect");
+    const conversation = document.getElementById("conversation");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let currentUserId = null;
+
+    logoutBtn.addEventListener("click", () => logout());
+
+    const loadUsers = async () => {
+      try {
+        const users = await getAllUsers();
+        users.forEach(user => {
+          const option = document.createElement("option");
+          option.value = user._id;
+          option.textContent = user.username;
+          userSelect.appendChild(option);
+        });
+      } catch (err) {
+        alert(err.message || "Failed to load users");
+      }
+    };
+
+    const loadConversation = async () => {
+      if (!currentUserId) return;
+      try {
+        const messages = await getMessages(currentUserId);
+        conversation.innerHTML = "";
+        messages.forEach(msg => {
+          const msgDiv = document.createElement("div");
+          msgDiv.className = msg.sender._id === localStorage.getItem("userId") ? "sent" : "received";
+          msgDiv.textContent = msg.text;
+          conversation.appendChild(msgDiv);
+        });
+      } catch (err) {
+        conversation.textContent = err.message || "Failed to load messages";
+      }
+    };
+
+    userSelect.addEventListener("change", () => {
+      currentUserId = userSelect.value;
+      loadConversation();
+    });
+
+    sendBtn.addEventListener("click", async () => {
+      if (!currentUserId) return alert("Select a user to chat");
+      const text = messageInput.value;
+      if (!text) return;
+      try {
+        await sendMessage(currentUserId, text);
+        messageInput.value = "";
+        loadConversation();
+      } catch (err) {
+        alert(err.message || "Failed to send message");
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

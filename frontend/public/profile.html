@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SociaNova - Sign Up</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-container">
+    <h2>Create a SociaNova Account</h2>
+    <form id="signupForm">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+    <div id="signupMsg"></div>
+  </main>
+
+  <script type="module">
+    import { signupUser } from "./app.js";
+
+    const form = document.getElementById("signupForm");
+    const msg = document.getElementById("signupMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const user = await signupUser(username, email, password);
+        if (user.token) {
+          localStorage.setItem("token", user.token);
+          window.location.href = "index.html";
+        }
+      } catch (err) {
+        msg.textContent = err.message || "Signup failed";
+      }
+    });
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SociaNova - Profile</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>SociaNova</h1>
+    <nav>
+      <a href="index.html">Feed</a>
+      <a href="users.html">Users</a>
+      <a href="dm.html">DMs</a>
+      <button id="logoutBtn">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="profileSection">
+      <h2>Your Profile</h2>
+      <div>
+        <label>Username:</label>
+        <input type="text" id="usernameInput">
+      </div>
+      <div>
+        <label>Email:</label>
+        <input type="email" id="emailInput">
+      </div>
+      <button id="updateProfileBtn">Update Profile</button>
+      <div id="profileMsg"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getProfile, updateProfile, logout } from "./app.js";
+
+    const usernameInput = document.getElementById("usernameInput");
+    const emailInput = document.getElementById("emailInput");
+    const msg = document.getElementById("profileMsg");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    logoutBtn.addEventListener("click", () => logout());
+
+    const loadProfile = async () => {
+      try {
+        const user = await getProfile();
+        usernameInput.value = user.username;
+        emailInput.value = user.email;
+      } catch (err) {
+        msg.textContent = err.message || "Failed to load profile";
+      }
+    };
+
+    document.getElementById("updateProfileBtn").addEventListener("click", async () => {
+      try {
+        const username = usernameInput.value;
+        const email = emailInput.value;
+        const res = await updateProfile(username, email);
+        msg.textContent = res.message || "Profile updated";
+      } catch (err) {
+        msg.textContent = err.message || "Update failed";
+      }
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
